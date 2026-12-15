@@ -23,280 +23,358 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* DIRECTION  crisp civic-tech: neutral cool greys, one cobalt accent, hairline rules
-   TYPE       Geist (one family) with tabular figures for dates, pay and counts
-   LAYOUT     sticky hairline nav; open hero on a faint grid; signup panel; filter chips; ledger-style role rows
-   MOTION     short fades on load and filter, arrow nudge on hover; all off under reduced motion */
+   TYPE       Geist (one family), one scale: 12 / 13 / 14.5 / 15.5 / 17 / 20 / 26 / 38 / 60, tabular figures for dates, pay and counts
+   LAYOUT     sticky hairline nav; hero with the signup card in its right column; filter tray; ledger rows (closes | role | pay)
+   MOTION     short fades on load, arrow nudge on hover; all off under reduced motion */
 :root{
   color-scheme:light dark;
   --bg:#ffffff;--bg2:#f6f7f9;--raise:#ffffff;
-  --ink:#0b0d12;--ink2:#373d49;--mute:#5a616e;
-  --line:#e3e6eb;--line2:#cdd2da;
-  --acc:#1d4ed8;--accsoft:#eef2ff;--accbtn:#1d4ed8;--accbtn-ink:#ffffff;
-  --hot:#b42318;--hotbg:#fef1f0;--hotline:#f8cbc6;
+  --ink:#0b0d12;--ink2:#363c48;--mute:#5b6270;
+  --line:#e4e7ec;--line2:#cdd2da;
+  --acc:#1d4ed8;--accsoft:#eef2ff;--accline:#cad6fb;--accbtn:#1d4ed8;--accbtn-ink:#ffffff;
+  --hot:#b42318;--hotbg:#fef1f0;--hotline:#f6c9c4;
   --live:#12a150;
   --grid:rgba(11,13,18,.06);--glow:rgba(29,78,216,.10);
-  --navbg:rgba(255,255,255,.82);
-  --shadow:0 1px 2px rgba(11,13,18,.05),0 8px 24px -12px rgba(11,13,18,.12);
+  --navbg:rgba(255,255,255,.84);
+  --shadow:0 1px 2px rgba(11,13,18,.05),0 12px 32px -16px rgba(11,13,18,.18);
   --font:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0a0b0e;--bg2:#101217;--raise:#14171d;
   --ink:#eef0f4;--ink2:#c5cad3;--mute:#9aa1ad;
-  --line:#1f232b;--line2:#2e333d;
-  --acc:#8fb0ff;--accsoft:#141c33;--accbtn:#8fb0ff;--accbtn-ink:#0a0b0e;
+  --line:#1f232b;--line2:#2f3540;
+  --acc:#8fb0ff;--accsoft:#141c33;--accline:#2b3b68;--accbtn:#8fb0ff;--accbtn-ink:#0a0b0e;
   --hot:#ff8f86;--hotbg:#2a1213;--hotline:#4d2124;
   --live:#3ad07a;
   --grid:rgba(255,255,255,.05);--glow:rgba(91,135,255,.14);
-  --navbg:rgba(10,11,14,.78);
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  --navbg:rgba(10,11,14,.8);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.7);
 }}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01" off}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.022em;color:var(--ink)}
+p{margin:0}
 a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}
+::selection{background:var(--accsoft)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
 .band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1160px;margin:0 auto}
-.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{display:block;font-size:12px;line-height:1.4;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .skip{position:absolute;left:-999px;top:10px;z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
 .skip:focus{left:10px}
-.tn{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-</style>
-</head>
-<body>
-<span id="top"></span><a class="skip" href="#roles">Skip to open roles</a>
 
-<style>
 /* Top bar */
 .nav{position:sticky;top:0;z-index:20;background:var(--navbg);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
 .nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;min-height:60px;padding-block:8px}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .mark{width:22px;height:22px;flex:none;border-radius:6px;background:var(--ink);display:grid;place-items:center}
 .mark svg{display:block}
-.nav nav{display:flex;flex-wrap:wrap;gap:2px 4px;margin-inline:-10px}
-.nav nav a{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 10px;border-radius:8px;transition:color .15s,background-color .15s}
+.nav nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-right:-10px}
+.nav nav a{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500;line-height:1.2;padding:9px 10px;border-radius:8px;transition:color .15s,background-color .15s}
 .nav nav a:hover{color:var(--ink);background:var(--bg2)}
-@media(max-width:700px){.nav{position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}html{scroll-padding-top:16px}
-  .nav .wrap{padding-block:12px 4px}.nav nav{width:100%;margin-inline:0;justify-content:space-between;gap:0 4px}.nav nav a{padding:10px 0;font-size:13.5px}.nav nav a:hover{background:transparent}}
+.nav nav a.navcta{color:var(--acc);background:var(--accsoft);box-shadow:inset 0 0 0 1px var(--accline);padding-inline:12px;margin-left:6px}
+.nav nav a.navcta:hover{color:var(--acc);background:var(--accsoft);box-shadow:inset 0 0 0 1px var(--acc)}
+@media(max-width:700px){
+  .nav{position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
+  html{scroll-padding-top:16px}
+  .nav .wrap{padding-block:12px 10px}
+  .nav nav{width:calc(100% + 10px);margin:0 0 0 -10px;justify-content:flex-start;gap:2px}
+  .nav nav a{font-size:14px;padding:10px}
+  .nav nav a.navcta{margin-left:auto;padding:9px 12px}
+}
 
 /* Hero */
-.hero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line);padding-top:clamp(48px,8vw,112px);padding-bottom:clamp(36px,5vw,64px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(28px,5.5vw,80px);padding-bottom:clamp(36px,4.5vw,60px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:56px 56px;background-position:-1px -1px;
-  -webkit-mask-image:radial-gradient(ellipse 75% 80% at 78% 0%,#000 15%,transparent 72%);mask-image:radial-gradient(ellipse 75% 80% at 78% 0%,#000 15%,transparent 72%)}
-.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:780px;height:520px;right:-180px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent)}
-.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink2);background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px;margin-bottom:24px;box-shadow:0 1px 2px rgba(11,13,18,.04)}
+  -webkit-mask-image:radial-gradient(ellipse 70% 85% at 82% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 85% at 82% 20%,#000 20%,transparent 75%)}
+.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:820px;height:560px;right:-200px;top:-220px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent)}
+.hgrid{--pad:clamp(22px,2.3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.57fr);grid-template-areas:"tag tag tag" "intro intro join" "figs figs figs";column-gap:clamp(40px,5.5vw,80px);align-items:start}
+.intro{grid-area:intro}
+.tag{grid-area:tag;justify-self:start;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;line-height:1.4;color:var(--ink2);background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px;margin-bottom:22px;box-shadow:0 1px 2px rgba(11,13,18,.04)}
 .tag i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
-.hero h1{font-size:clamp(36px,5.4vw,66px);line-height:1.02;letter-spacing:-.038em;font-weight:600;max-width:14.5em;text-wrap:balance}
-.lede{font-size:clamp(17px,1.6vw,19px);line-height:1.6;max-width:38em;margin:22px 0 0;color:var(--ink2);text-wrap:pretty}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
-.figs>div{padding:22px 24px 4px;border-left:1px solid var(--line)}
-.figs>div:first-child{padding-left:0;border-left:0}
-.figs .big{display:block;font-size:clamp(30px,3.6vw,44px);line-height:1;font-weight:600;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
-.figs .big+span{display:block;margin-top:10px;font-size:14px;line-height:1.45;color:var(--mute)}
-@media(max-width:640px){
-  .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .figs>div:nth-child(3){grid-column:1/-1;padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:18px}
-  .figs>div:nth-child(2){padding-right:0}
-}
-</style>
-<header class="nav">
-    <div class="wrap">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 2.5h9M1.5 6h9M1.5 9.5h5.5" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"/></svg></span>State AI Safety Jobs</a>
-      <nav aria-label="Page sections"><a href="#roles">Open roles</a><a href="#join">Get updates</a><a href="#about">About</a></nav>
-    </div>
-</header>
-<main id="main">
-<div class="hero band">
-    <div class="wrap">
-      <span class="tag"><i aria-hidden="true"></i>California · New York</span>
-      <h1>Help implement state frontier AI safety laws</h1>
-      <p class="lede">With limited federal action so far on frontier AI, three states have stepped in to fill the gap: California, New York, and Illinois. That makes these states some of the most significant jurisdictions in the world for frontier AI regulation. These roles will help shape the implementation and enforcement of state AI safety laws and establish a key example for other jurisdictions. As states develop and pass stronger legislation, these roles will likely become even more important. They offer the potential for significant impact to individuals who are interested in helping ensure that AI development goes well.</p>
-      <div class="figs">
-        <div><span class="big" id="fCount">…</span><span>open roles</span></div>
-        <div><span class="big" id="fNext">…</span><span id="fNextSub">next deadline</span></div>
-        <div><span class="big">CA &amp; NY</span><span>CA DOJ, Cal OES, CDT, NY AG, NY DFS</span></div>
-      </div>
-    </div>
-</div>
+.hero h1{font-size:clamp(36px,4.3vw,60px);line-height:1.03;letter-spacing:-.038em;max-width:12em;text-wrap:balance}
+.lede{margin-top:24px;font-size:clamp(17.5px,1.4vw,20px);line-height:1.55;color:var(--ink);max-width:33em;text-wrap:pretty}
+.lede2{margin-top:14px;font-size:clamp(16px,1.15vw,17px);line-height:1.65;color:var(--ink2);max-width:37em;text-wrap:pretty}
 
-<style>
-/* Talent database signup */
-.join{padding-block:clamp(32px,4.5vw,64px)}
-.panel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}
-.pitch{padding:clamp(24px,3.4vw,44px)}
-.join h2{font-size:clamp(26px,3vw,34px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance;margin-top:10px}
-.join p{margin:14px 0 0;max-width:30em;color:var(--ink2);font-size:17px}
-.cta{border:0;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:46px;margin-top:26px;padding:0 20px;border-radius:10px;background:var(--accbtn);color:var(--accbtn-ink);font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 1px 2px rgba(11,13,18,.12),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .15s,filter .15s}
-.cta:hover{filter:brightness(1.08)}
+/* Talent database signup: a card in the hero's right column */
+.join{grid-area:join;background:var(--raise);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:var(--pad)}
+.join .eyebrow{display:flex;align-items:center;gap:8px;color:var(--acc)}
+.join .eyebrow svg{flex:none}
+.join h2{margin-top:12px;font-size:clamp(22px,1.85vw,26px);line-height:1.15;letter-spacing:-.026em;text-wrap:balance}
+.join h2+p{margin-top:10px;font-size:16px;line-height:1.6;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}
+.cta{border:0;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--accbtn);color:var(--accbtn-ink);font-weight:600;font-size:15px;line-height:1;text-decoration:none;box-shadow:0 1px 2px rgba(11,13,18,.14),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s,filter .15s}
+.cta:hover{filter:brightness(1.1)}
 .cta:active{transform:translateY(1px)}
-.cta svg,.go svg{transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.cta:focus-visible{outline-offset:3px;border-radius:10px}
+.cta svg,.go svg{flex:none;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
 .cta:hover svg,.go:hover svg{transform:translateX(3px)}
-.join p.small{font-size:14px;color:var(--mute);margin-top:14px}
-.formbox{background:var(--raise);border-left:1px solid var(--line);display:grid}
-.formbox.on{background:#fff}
-.formph{align-self:center;justify-self:center;max-width:26em;padding:40px 28px;text-align:center;color:var(--mute);font-size:15px}
-.formph svg{color:var(--line2);margin-bottom:10px}
-.formph p{margin:0 auto;max-width:none;color:var(--mute);font-size:15px}
-.join p.small a{color:var(--acc)}
-.formbox iframe{display:block;width:100%;height:620px;border:0;background:transparent}
-@media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}.formbox{border-left:0;border-top:1px solid var(--line)}.formbox iframe{height:560px}}
-</style>
-<section id="join" class="join band" aria-labelledby="hJoin">
-  <div class="wrap panel">
-    <div class="pitch">
-      <span class="eyebrow">Talent database</span>
-      <h2 id="hJoin">Get updates as new roles open</h2>
-      <p>If you join Secure AI Project's talent database, we will reach out about opportunities that could be a fit for you.</p>
-      <button type="button" class="cta" id="showForm" aria-controls="formbox">Sign up here<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <p class="small">Or <a href="https://airtable.com/appRgfGy30cw2pGil/pag782FARZKkf6D01/form?prefill_Lead%20Source=Microsite&amp;hide_Lead%20Source=true" target="_blank" rel="noopener">open the form in a new tab<span class="sr"> (opens in new tab)</span></a>.</p>
-    </div>
-    <div class="formbox" id="formbox">
-      <div class="formph">
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <p>The signup form opens here when you choose <strong>Sign up here</strong>. It's hosted by Airtable, and your answers go to Secure AI Project.</p>
-      </div>
-    </div>
-  </div>
-</section>
+.acts .small{font-size:14px;line-height:1.5;color:var(--mute)}
+/* Arriving from the "Get updates" link: a brief accent ring shows where the signup is */
+@keyframes hi{0%,35%{box-shadow:var(--shadow),0 0 0 4px var(--accline)}100%{box-shadow:var(--shadow),0 0 0 0 transparent}}
+@media (prefers-reduced-motion:no-preference){.join:target{animation:hi 1.8s ease-out .35s both}}
+.fine{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--mute)}
+.formbox{margin:18px calc(-1*var(--pad)) calc(-1*var(--pad));border-top:1px solid var(--line)}
+.formbox iframe{display:block;width:100%;height:680px;border:0;border-radius:0 0 15px 15px;background:#fff}
 
-<style>
+/* Live figures */
+/* The figures share the hero's column tracks (subgrid), so the third divider lines up with the signup card */
+.figs{grid-area:figs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-columns:subgrid;margin-top:clamp(36px,4.5vw,56px);border-top:1px solid var(--line)}
+.figs>div{padding-top:20px}
+.figs>div+div{padding-left:calc(var(--pad) + 1px);border-left:1px solid var(--line)}
+.figs .big{display:block;font-size:clamp(28px,2.8vw,38px);line-height:1;font-weight:600;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.figs .big.wait{color:var(--mute)}
+.figs .big+span{display:block;margin-top:9px;font-size:14px;line-height:1.45;color:var(--mute);text-wrap:balance}
+@media(max-width:980px){
+  .hgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "intro" "figs" "join"}
+  .figs{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0}
+  .figs>div{padding-right:16px}
+  .figs>div+div{padding-left:24px}
+  .join{margin-top:32px}
+}
+@media(max-width:640px){
+  .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:32px}
+  .figs>div{padding-top:16px}
+  .figs>div+div{padding-left:20px}
+  .figs>div:nth-child(3){display:none}
+  .join{margin-top:28px;--pad:20px;padding:22px var(--pad) var(--pad);border-radius:14px}
+  .formbox iframe{border-radius:0 0 13px 13px}
+  .acts{margin-top:18px}
+  .formbox iframe{height:600px}
+}
+
 /* Filters */
-.bar{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;padding-block:18px;border-block:1px solid var(--line)}
-.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.grp b{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:8px}
-.grp button{font:500 14.5px/1 var(--font);min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink2);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
-.grp button:hover{border-color:var(--ink2);color:var(--ink)}
-.grp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--acc)}
-.grp button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
-.upd{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.roles{padding-top:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px 16px;margin-inline:-16px;background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.grp+.grp{padding-left:24px;border-left:1px solid var(--line2)}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{font:500 14.5px/1 var(--font);min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--raise);color:var(--ink2);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.opts button:hover{border-color:var(--ink2);color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:9px}
+.upd{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .upd i{position:relative;width:7px;height:7px;border-radius:50%;background:var(--live);flex:none}
 .upd i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--live);animation:ping 2.4s cubic-bezier(0,0,.2,1) infinite}
 @keyframes ping{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}
-@media(max-width:600px){.upd{margin-left:0}}
-.shown{margin:14px 0 0;font-size:14px;color:var(--mute);min-height:1.4em}
-.shown button,.empty button{font:inherit;color:var(--acc);background:none;border:0;padding:0;margin-left:6px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 body:has(#msg .err) .upd i{display:none}
-</style>
-<section id="roles" class="band" style="padding-top:0" tabindex="-1" aria-label="Open roles">
-  <div class="wrap">
-    <div class="bar" role="group" aria-label="Filter roles">
-      <div class="grp" id="gState" role="group" aria-labelledby="lState"><b id="lState">State</b>
-        <button type="button" data-v="all" aria-pressed="true">All</button>
-        <button type="button" data-v="CA" aria-pressed="false">California</button>
-        <button type="button" data-v="NY" aria-pressed="false">New York</button>
-      </div>
-      <div class="grp" id="gField" role="group" aria-labelledby="lField"><b id="lField">Field</b>
-        <button type="button" data-v="all" aria-pressed="true">All</button>
-        <button type="button" data-v="legal" aria-pressed="false">Legal</button>
-        <button type="button" data-v="tech" aria-pressed="false">Technical</button>
-        <button type="button" data-v="policy" aria-pressed="false">Policy and research</button>
-      </div>
-      <span class="upd"><i aria-hidden="true"></i><span id="upd">Updated automatically from our tracker</span></span>
-    </div>
+.shown{margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--mute);min-height:1.4em}
+.shown button,.empty button{font:inherit;color:var(--acc);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:900px){
+  .bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}
+  .grp{display:grid;grid-template-columns:3.2rem minmax(0,1fr);align-items:start;gap:0 10px}
+  .grp+.grp{padding-left:0;border-left:0;padding-top:10px;border-top:1px solid var(--line)}
+  .lbl{padding-top:12px}
+  .opts button{min-height:40px;padding:0 12px;font-size:14px}
+  .upd{margin-left:0;padding:2px 0 2px;font-size:13px}
+}
+@media(max-width:760px){.bar{margin-inline:0}}
 
-<style>
-/* Role sections and rows */
-.sec{margin-top:clamp(40px,5vw,64px)}
-.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding-bottom:18px}
-.sec h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.028em;display:flex;align-items:center;gap:12px}
-.count{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* Role sections: ledger rows of closes | role | pay */
+.sec{margin-top:clamp(36px,4vw,56px);--cols:8.5rem minmax(0,1fr) 15.5rem;--gap:36px}
+#msg+.sec{margin-top:clamp(24px,2.6vw,36px)}
+.sechead{padding-bottom:16px}
+.sec h2{font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.026em;text-wrap:balance}
+.count{display:inline-grid;place-items:center;vertical-align:.18em;margin-left:10px;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink2);font-variant-numeric:tabular-nums}
 .count:empty{display:none}
-.sechead p{margin:0;color:var(--mute);max-width:44em;font-size:15px}
-.list{border-bottom:1px solid var(--line)}
-.role{display:grid;grid-template-columns:8.75rem minmax(0,1fr) auto;grid-template-areas:"when main go";gap:10px 36px;padding:26px 16px;margin-inline:-16px;border-top:1px solid var(--line);border-radius:2px;transition:background-color .2s}
-.role:hover{background:var(--bg2)}
-.list>.role:first-child{border-top-color:var(--ink)}
+.colhead{display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);padding:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sec:has(.list>.empty) .colhead{display:none}
+.list{border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.role{display:grid;grid-template-columns:var(--cols);grid-template-rows:auto 1fr;grid-template-areas:"when head side" "when body side";column-gap:var(--gap);padding:24px 0 26px;border-top:1px solid var(--line);overflow-wrap:anywhere;transition:background-color .2s,box-shadow .2s}
+.list>.role:first-child{border-top:0}
+.role:hover{background:var(--bg2);box-shadow:-16px 0 0 var(--bg2),16px 0 0 var(--bg2)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
   .role{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
   .role:nth-child(2){animation-delay:.04s}.role:nth-child(3){animation-delay:.08s}.role:nth-child(4){animation-delay:.12s}
   .role:nth-child(5){animation-delay:.16s}.role:nth-child(6){animation-delay:.2s}.role:nth-child(n+7){animation-delay:.24s}
 }
-.role>.main{grid-area:main}.role>.when{grid-area:when}.role>.go{grid-area:go}
-.when .big{display:block;font-size:24px;line-height:1.1;font-weight:600;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.when .big.nd{font-size:18px;white-space:normal;line-height:1.2}
-.when .yr{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:2px}
-.left{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.head{grid-area:head}.when{grid-area:when}.body{grid-area:body}.side{grid-area:side}
+.role h3{font-size:clamp(18px,1.5vw,20px);line-height:1.3;letter-spacing:-.017em;text-wrap:pretty}
+.org{margin-top:5px;font-size:14.5px;line-height:1.5;color:var(--mute)}
+.org strong{font-weight:600;color:var(--ink2)}
+.org .dot{padding-inline:.4em;color:var(--line2)}
+.does{margin-top:12px;max-width:44em;font-size:15.5px;line-height:1.6;color:var(--ink2);text-wrap:pretty}
+.when{font-variant-numeric:tabular-nums}
+.when .d{display:block;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.when .yr{font-size:14px;font-weight:500;letter-spacing:0;color:var(--mute)}
+.when .d.nd{font-size:16px;white-space:normal;line-height:1.3;padding-top:3px}
+.left{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;line-height:1.4;font-weight:500;white-space:nowrap;color:var(--mute)}
 .left.hot{color:var(--hot);background:var(--hotbg);border:1px solid var(--hotline);padding:2px 9px 2px 8px;border-radius:999px;font-weight:600}
 .left.hot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.main{display:flex;flex-direction:column}.main>h3{order:2}.main>.org{order:1}.main>.does,.main>.chips,.main>.req{order:3}
-.org{font-size:14px;line-height:1.5;color:var(--mute);margin:0 0 6px}
-.org strong{color:var(--ink2);font-weight:600}
-.role h3{font-size:clamp(18px,1.7vw,20px);line-height:1.3;letter-spacing:-.018em;text-wrap:pretty}
-.does{margin:8px 0 0;max-width:46em;color:var(--ink2);font-size:15.5px;text-wrap:pretty}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-.chips li{font-size:13.5px;line-height:1.4;padding:4px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line2);color:var(--ink2);font-variant-numeric:tabular-nums}
-.chips .pay{font-weight:500}
-.req{margin:12px 0 0;max-width:46em;font-size:15px}
+.side{display:flex;flex-direction:column;gap:14px}
+.pay{padding-top:2px;font-size:15px;line-height:1.45;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);font-weight:500;font-size:14.5px;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(11,13,18,.05);transition:background-color .15s,border-color .15s,color .15s}
+.go:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.go .pdf{font-size:10.5px;font-weight:600;letter-spacing:.05em;padding:2px 5px;border-radius:4px;border:1px solid currentColor;opacity:.7}
+.req{margin-top:10px;max-width:44em;font-size:15px}
 .req summary{cursor:pointer;font-weight:500;color:var(--acc);min-height:40px;display:inline-flex;align-items:center;gap:8px;list-style:none;border-radius:6px}
 .req summary::-webkit-details-marker{display:none}
 .req summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .req[open] summary::after{transform:translateY(1px) rotate(-135deg)}
 .req summary:hover{text-decoration:underline;text-underline-offset:3px}
-.req p{margin:8px 0 0;padding:12px 14px;border-left:2px solid var(--line2);background:var(--bg2);border-radius:0 8px 8px 0;color:var(--ink2);overflow-wrap:anywhere;white-space:pre-line;font-size:14.5px}
-.go{align-self:start;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line2);background:var(--raise);color:var(--ink);font-weight:500;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
-.go:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.go .pdf{font-size:11px;font-weight:600;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:1px solid currentColor;opacity:.75}
-.empty{padding:28px 0;margin:0;color:var(--mute);border-top:1px solid var(--line)}
+.reqbody{margin-top:6px;padding:14px 16px;border-left:2px solid var(--accline);background:var(--bg2);border-radius:0 10px 10px 0;color:var(--ink2);font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.reqbody p{white-space:pre-line}
+.reqbody p+p{margin-top:8px}
+.reqbody strong{font-weight:600;color:var(--ink)}
+.reqbody p.apply{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.empty{padding:28px 0;margin:0;color:var(--mute)}
+.ghost>div{display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);padding:26px 0 30px;border-top:1px solid var(--line)}
+.ghost>div:first-child{border-top:0}
+.ghost span{display:grid;gap:10px;align-content:start}
+.ghost b{display:block;height:12px;border-radius:4px;background:var(--bg2);border:1px solid var(--line)}
+.ghost span:first-child b{width:62%}
+.ghost span:nth-child(2) b:first-child{width:55%;height:16px}.ghost span:nth-child(2) b:nth-child(2){width:38%}.ghost span:nth-child(2) b:nth-child(3){width:82%;margin-top:8px}
+.ghost span:last-child b:first-child{width:70%}.ghost span:last-child b:nth-child(2){height:40px;border-radius:9px}
+@media (prefers-reduced-motion:no-preference){.ghost b{animation:pulse 1.6s ease-in-out infinite alternate}}
+@keyframes pulse{to{opacity:.45}}
 .err{padding:18px 20px;margin-top:28px;border-radius:10px;background:var(--hotbg);color:var(--ink);border:1px solid var(--hotline);border-left:3px solid var(--hot)}
 .err strong{color:var(--hot)}
 .err p{margin:6px 0 0}
-@media(max-width:760px){
-  .role{grid-template-columns:minmax(0,1fr);grid-template-areas:"when" "main" "go";gap:12px;padding:22px 0;margin-inline:0}
-  .role:hover{background:transparent}
-  .when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-  .when .big{display:inline;font-size:20px}.when .yr{display:inline;margin:0}
-  .left{margin-top:0}.go{justify-self:start}
+@media(max-width:1079px){
+  .colhead{display:none}
+  .ghost>div{grid-template-columns:minmax(0,1fr);row-gap:12px}
+  .ghost span:last-child{display:none}
+  .role{grid-template-columns:minmax(0,1fr) 14.5rem;grid-template-rows:auto auto 1fr;grid-template-areas:"when side" "head side" "body side";column-gap:32px}
+  .when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}
+  .when .d{display:inline;font-size:16px;line-height:24px}
+  .when .d.nd{padding-top:0}
+  .left{margin-top:0}
 }
+@media(max-width:719px){
+  .role{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"when" "head" "pay" "body" "go";padding:22px 0 24px}
+  .role:hover{background:transparent;box-shadow:none}
+  .side{display:contents}
+  .pay{grid-area:pay;margin-top:10px;padding-top:0}
+  .org strong{display:block}
+  .org .dot{display:none}
+  .go{grid-area:go;margin-top:16px;width:100%}
+}
+
+/* About and footer */
+.about{background:var(--bg2);border-top:1px solid var(--line)}
+.about h2{font-size:clamp(24px,2.2vw,28px);line-height:1.15;letter-spacing:-.028em;margin:10px 0 0}
+.agrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px clamp(32px,5vw,72px);margin-top:32px;align-items:start}
+.agrid h3{font-size:17px;line-height:1.3;letter-spacing:-.012em}
+.agrid p{margin-top:12px;max-width:40em;color:var(--ink2);font-size:16px;line-height:1.65}
+.chosen{border-top:1px solid var(--line2);padding-top:22px}
+.ainote{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--raise)}
+.ainote svg{flex:none;margin-top:3px;color:var(--acc)}
+.agrid .ainote p{margin:0;font-size:15px;line-height:1.55}
+.ask{background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:clamp(22px,2.4vw,30px);box-shadow:var(--shadow)}
+.ask .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accsoft);color:var(--acc);margin-bottom:16px}
+.ask a{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:860px){.agrid{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;align-items:flex-start;gap:12px}
+footer .mark{width:18px;height:18px;border-radius:5px;margin-top:2px}
+footer a{color:inherit}
 </style>
+</head>
+<body>
+<span id="top"></span><a class="skip" href="#roles">Skip to open roles</a>
+
+<header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 2.5h9M1.5 6h9M1.5 9.5h5.5" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"/></svg></span>State AI Safety Jobs</a>
+      <nav aria-label="Page sections"><a href="#roles">Open roles</a><a href="#about">About</a><a href="#join" class="navcta">Get updates</a></nav>
+    </div>
+</header>
+<main id="main">
+<div class="hero band">
+  <div class="wrap hgrid">
+    <span class="tag"><i aria-hidden="true"></i>California · New York</span>
+    <div class="intro">
+      <h1>Help implement state frontier AI safety laws</h1>
+      <p class="lede">With limited federal action so far on frontier AI, three states have stepped in to fill the gap: California, New York, and Illinois. That makes these states some of the most significant jurisdictions in the world for frontier AI regulation.</p>
+      <p class="lede2">These roles will help shape the implementation and enforcement of state AI safety laws and establish a key example for other jurisdictions. As states develop and pass stronger legislation, these roles will likely become even more important. They offer the potential for significant impact to individuals who are interested in helping ensure that AI development goes well.</p>
+    </div>
+
+    <div class="figs">
+      <div><span class="big wait" id="fCount">…</span><span>open roles</span></div>
+      <div><span class="big wait" id="fNext">…</span><span id="fNextSub">next deadline</span></div>
+      <div><span class="big">CA &amp; NY</span><span>CA DOJ, Cal OES, CDT, NY AG, NY DFS</span></div>
+    </div>
+
+    <section id="join" class="join" aria-labelledby="hJoin">
+      <span class="eyebrow"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75a4.25 4.25 0 0 0-4.25 4.25v2.1L2.5 10.6v.9h11v-.9l-1.25-2.5V6A4.25 4.25 0 0 0 8 1.75ZM6.25 13.25a1.75 1.75 0 0 0 3.5 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Talent database</span>
+      <h2 id="hJoin">Get updates as new roles open</h2>
+      <p>If you join Secure AI Project's talent database, we will reach out about opportunities that could be a fit for you.</p>
+      <div class="acts">
+        <button type="button" class="cta" id="showForm" aria-controls="formbox" aria-expanded="false">Sign up here<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <p class="small">Or <a href="https://airtable.com/appRgfGy30cw2pGil/pag782FARZKkf6D01/form?prefill_Lead%20Source=Microsite&amp;hide_Lead%20Source=true" target="_blank" rel="noopener">open the form in a new tab<span class="sr"> (opens in new tab)</span></a>.</p>
+      </div>
+      <p class="fine">The form is hosted by Airtable, and your answers go to Secure AI Project.</p>
+      <div class="formbox" id="formbox" hidden></div>
+    </section>
+
+  </div>
+</div>
+
+<section id="roles" class="roles band" tabindex="-1" aria-label="Open roles">
+  <div class="wrap">
+    <div class="bar" role="group" aria-label="Filter roles">
+      <div class="grp" id="gState" role="group" aria-labelledby="lState"><span class="lbl" id="lState">State</span>
+        <div class="opts">
+          <button type="button" data-v="all" aria-pressed="true">All</button>
+          <button type="button" data-v="CA" aria-pressed="false">California</button>
+          <button type="button" data-v="NY" aria-pressed="false">New York</button>
+        </div>
+      </div>
+      <div class="grp" id="gField" role="group" aria-labelledby="lField"><span class="lbl" id="lField">Field</span>
+        <div class="opts">
+          <button type="button" data-v="all" aria-pressed="true">All</button>
+          <button type="button" data-v="legal" aria-pressed="false">Legal</button>
+          <button type="button" data-v="tech" aria-pressed="false">Technical</button>
+          <button type="button" data-v="policy" aria-pressed="false">Policy and research</button>
+        </div>
+      </div>
+      <span class="upd"><i aria-hidden="true"></i><span id="upd">Updated automatically from our tracker</span></span>
+    </div>
     <p id="shown" class="shown" role="status" aria-live="polite"></p>
     <div id="msg" role="status" aria-live="polite"></div>
+
     <section class="sec" aria-labelledby="hCore">
       <div class="sechead">
         <h2 id="hCore">AI safety relevant roles in state government <span class="count" id="coreN"></span></h2>
       </div>
-      <div class="list" id="core" aria-busy="true"><p class="empty">Loading open roles…</p></div>
+      <div class="colhead" aria-hidden="true"><span>Closes</span><span>Role</span><span>Pay</span></div>
+      <div class="list" id="core" aria-busy="true"><p class="empty">Loading open roles…</p><div class="ghost" aria-hidden="true"><div><span><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div><div><span><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div></div></div>
     </section>
     <section class="sec" aria-labelledby="hRel">
       <div class="sechead">
         <h2 id="hRel">AI safety adjacent roles in state government <span class="count" id="relN"></span></h2>
       </div>
-      <div class="list" id="rel" aria-busy="true"><p class="empty">Loading open roles…</p></div>
+      <div class="colhead" aria-hidden="true"><span>Closes</span><span>Role</span><span>Pay</span></div>
+      <div class="list" id="rel" aria-busy="true"><p class="empty">Loading open roles…</p><div class="ghost" aria-hidden="true"><div><span><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div><div><span><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div></div></div>
     </section>
     <noscript><p class="err">This list needs JavaScript to load the latest roles. You can still <a href="https://airtable.com/appRgfGy30cw2pGil/pag782FARZKkf6D01/form?prefill_Lead%20Source=Microsite&amp;hide_Lead%20Source=true">join our talent database</a>.</p></noscript>
   </div>
 </section>
 
-<style>
-/* About and footer */
-.about{background:var(--bg2);border-top:1px solid var(--line)}
-.about h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.028em;margin:10px 0 32px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:32px 56px}
-.cols>div{border-top:1px solid var(--line2);padding-top:20px}
-.cols h3{font-size:17px;letter-spacing:-.012em;margin-bottom:10px}
-.cols p{margin:0 0 12px;max-width:40em;color:var(--ink2);font-size:15.5px}
-footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-footer .mark{width:18px;height:18px;border-radius:5px}
-footer a{color:inherit}
-</style>
 <section id="about" class="about band" aria-labelledby="hAbout">
   <div class="wrap">
     <span class="eyebrow">About</span>
     <h2 id="hAbout">About this list</h2>
-    <div class="cols">
-      <div>
+    <div class="agrid">
+      <div class="chosen">
         <h3>How roles are chosen</h3>
-        <p>We check job postings at the California Department of Justice, the California Office of Emergency Services (OES), the California Department of Technology (CDT), the New York Attorney General's Office, and the New York Department of Financial Services, as well as certain organizations that place fellows in those agencies, such as the California Council on Science and Technology. New roles appear here as we find them. Roles drop off after their closing date, and roles with no set deadline stay listed until we learn they have been filled.</p>
-        <p>Role summaries are written with AI from each official posting. Check the posting for details.</p>
+        <p>We check job postings at the California Department of Justice, the California Office of Emergency Services (OES), the California Department of Technology (CDT), the New York Attorney General's Office, and the New York Department of Financial Services, as well as certain organizations that place fellows in those agencies, such as the California Council on Science and Technology.</p>
+        <p>New roles appear here as we find them. Roles drop off after their closing date, and roles with no set deadline stay listed until we learn they have been filled.</p>
+        <div class="ainote">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.25v4M8 4.9v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <p>Role summaries are written with AI from each official posting. Check the posting for details.</p>
+        </div>
       </div>
-      <div>
+      <div class="ask">
+        <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3.75" width="14" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m2.75 5 6.25 4.75L15.25 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
         <h3>Before you apply</h3>
         <p>Secure AI Project is not affiliated with hiring for any of these jobs, but we're happy to provide any information that we can. Before applying to these roles, we encourage you to reach out to us at <a href="mailto:implementation@secureaiproject.org">implementation@secureaiproject.org</a>, particularly if you are applying to a California role, as the application process can be confusing and it is easy to accidentally get rejected by an automated system.</p>
       </div>
@@ -307,6 +385,6 @@ footer a{color:inherit}
 <footer><div class="wrap"><span class="mark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M1.5 2.5h9M1.5 6h9M1.5 9.5h5.5" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Maintained by <a href="https://secureaiproject.org/">Secure AI Project</a>. Not affiliated with or endorsed by any state agency. We count visits anonymously, without cookies.</span></div></footer>
 
 <script src="analytics.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
