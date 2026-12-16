@@ -60,6 +60,23 @@ const fieldOf=t=>{
 };
 const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}};
 
+// Display-only typography for pay ranges: "$90,582 - $114,585" becomes "$90,582–$114,585". Escaped where it is used.
+const fmtPay=s=>String(s).replace(/(\d)\s*[-–]\s*(\$)/g,'$1–$2');
+
+// Requirements arrive as one long paragraph. Start a new line at each labeled part
+// ("Minimum:", "Preferred:", "Apply on CalCareers:") and at sentences that start with "Apply",
+// and bold the labels. Every piece goes through esc().
+const LABEL=/^([A-Z][A-Za-z\/-]*(?: [A-Za-z\/-]+){0,3}):\s+/;
+const fmtReq=s=>{
+  const p=String(s).trim().split(/([.;])\s+(?=[A-Z][A-Za-z\/-]*(?: [A-Za-z\/-]+){0,3}:\s|Apply\s)/);
+  const out=[];
+  for(let i=0;i<p.length;i+=2)out.push(p[i]+(p[i+1]||''));
+  return out.map(seg=>{
+    const m=seg.match(LABEL);
+    return '<p'+(/^Apply\s/.test(seg)?' class="apply"':'')+'>'+(m?'<strong>'+esc(m[1])+':</strong> '+esc(seg.slice(m[0].length)):esc(seg))+'</p>';
+  }).join('');
+};
+
 const toRoles=rows=>{
   if(!rows.length)throw new Error('empty feed');
   const h=rows[0].map(x=>x.trim().toLowerCase());
@@ -81,25 +98,27 @@ const toRoles=rows=>{
 // Static, data-free SVG arrow for the posting button.
 const ARROW='<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// One ledger row. DOM order (title, agency, deadline, summary, pay, posting) is also the reading order;
+// the grid places the deadline in the left column and pay with the posting button in the right one.
 const row=r=>{
   const n=days(r.close);
+  const yr=r.close&&r.close.getFullYear()!==today.getFullYear();
   const when=r.close
-    ?`<span class="sr">Closes </span><time class="big" datetime="${iso(r.close)}">${esc(mon(r.close))}</time>${r.close.getFullYear()!==today.getFullYear()?`<span class="yr">${r.close.getFullYear()}</span>`:''}<span class="left${n<=10?' hot':''}">${esc(leftTxt(n))}</span>`
-    :`<span class="big nd">No set deadline</span><span class="left">Reviewed as received</span>`;
-  const chips=r.pay?`<ul class="chips"><li class="pay"><span class="sr">Salary: </span>${esc(r.pay)}</li></ul>`:'';
-  const req=r.req?`<details class="req"><summary>Requirements and how to apply</summary><p>${esc(r.req)}</p></details>`:'';
+    ?`<p class="when"><span class="sr">Closes </span><time class="d" datetime="${iso(r.close)}">${esc(mon(r.close))}${yr?`<span class="yr"> ${r.close.getFullYear()}</span>`:''}</time><span class="sr">. </span><span class="left${n<=10?' hot':''}">${esc(leftTxt(n))}</span></p>`
+    :`<p class="when"><span class="d nd">No set deadline</span><span class="sr">. </span><span class="left">Reviewed as received</span></p>`;
+  const does=r.does?`<p class="does">${esc(r.does)}</p>`:'';
+  const req=r.req?`<details class="req"><summary>Requirements and how to apply</summary><div class="reqbody">${fmtReq(r.req)}</div></details>`:'';
+  const pay=r.pay?`<p class="pay"><span class="sr">Pay: </span>${esc(fmtPay(r.pay))}</p>`:'';
   const pdf=r.url&&/\.pdf$/i.test(new URL(r.url).pathname);
   const go=r.url?`<a class="go" href="${esc(r.url)}" target="_blank" rel="noopener">View official posting<span class="sr"> for ${esc(r.title)}${pdf?', PDF':''} (opens in new tab)</span>${pdf?'<span class="pdf" aria-hidden="true">PDF</span>':''}${ARROW}</a>`:'';
   return `<article class="role" data-st="${esc(r.st)}" data-tier="${esc(r.tier)}">
-    <div class="main">
+    <div class="head">
       <h3>${esc(r.title)}</h3>
-      <p class="org"><strong>${esc(r.agency)}</strong>${r.unit?', '+esc(r.unit):''}</p>
-      ${r.does?`<p class="does">${esc(r.does)}</p>`:''}
-      ${chips}
-      ${req}
+      <p class="org"><strong>${esc(r.agency)}</strong>${r.unit?`<span class="dot" aria-hidden="true">·</span><span class="sr">, </span>${esc(r.unit)}`:''}</p>
     </div>
-    <div class="when">${when}</div>
-    ${go}
+    ${when}
+    ${does||req?`<div class="body">${does}${req}</div>`:''}
+    ${pay||go?`<div class="side">${pay}${go}</div>`:''}
   </article>`;
 };
 
@@ -112,12 +131,12 @@ const draw=()=>{
   for(const id of ['core','rel']){
     const list=pick.filter(r=>r.tier===id);
     $(id).innerHTML=list.length?list.map(row).join('')
-      :filtered?`<p class="empty">No roles in this section match your filters.${resetBtn}</p>`
+      :filtered?`<p class="empty">No roles in this section match your filters. ${resetBtn}</p>`
       :'<p class="empty">No open roles here right now. <a href="#join">Join our talent database</a> and we will reach out about opportunities that could be a fit for you.</p>';
     $(id+'N').textContent=String(list.length);
     $(id).removeAttribute('aria-busy');
   }
-  $('shown').innerHTML=filtered?`Showing ${pick.length} of ${open.length} open roles.${resetBtn}`:'';
+  $('shown').innerHTML=filtered?`Showing ${pick.length} of ${open.length} open roles. ${resetBtn}`:'';
 };
 const resetAll=()=>{
   st='all';fd='all';
@@ -147,34 +166,39 @@ const bind=(gid,set)=>{
   });
 };
 bind('gState',v=>{st=v});
-$('showForm').addEventListener('click',()=>{
+bind('gField',v=>{fd=v});
+
+// "Sign up here" opens the Airtable form inside the signup card.
+$('showForm').addEventListener('click',e=>{
   const box=$('formbox');
   if(!box.querySelector('iframe')){
     const f=document.createElement('iframe');
     f.src='https://airtable.com/embed/appRgfGy30cw2pGil/pag782FARZKkf6D01/form?prefill_Lead%20Source=Microsite&hide_Lead%20Source=true';
     f.title='Secure AI Project talent database signup form';
-    box.replaceChildren(f);box.classList.add('on');
+    box.replaceChildren(f);box.hidden=false;
+    e.currentTarget.setAttribute('aria-expanded','true');
   }
   box.querySelector('iframe').focus();
   track('signup_opened',{method:'embedded'});
 });
-bind('gField',v=>{fd=v});
 
+const fig=(id,text)=>{const el=$(id);el.textContent=text;el.classList.remove('wait')};
 const figures=()=>{
-  $('fCount').textContent=open.length;
+  fig('fCount',String(open.length));
   const dated=open.filter(r=>r.close);
   if(dated.length){
     const n=days(dated[0].close);
-    $('fNext').textContent=mon(dated[0].close);
+    fig('fNext',mon(dated[0].close));
     $('fNextSub').textContent='next deadline, '+(n===0?'today':n===1?'tomorrow':'in '+n+' days');
-  }else if(open.length){$('fNext').textContent='Rolling';$('fNextSub').textContent='reviewed as received'}
+  }else if(open.length){fig('fNext','Rolling');$('fNextSub').textContent='reviewed as received'}
+  else fig('fNext','–');
 };
 
 const fail=()=>{
   failed=true;
   $('msg').innerHTML=`<div class="err"><strong>We couldn't load the open roles just now.</strong><p>Please refresh the page in a minute. In the meantime you can <a href="${esc(SIGNUP_URL)}" target="_blank" rel="noopener">join our talent database</a>.</p></div>`;
   for(const id of ['core','rel']){$(id).innerHTML='<p class="empty">Roles are unavailable right now.</p>';$(id).removeAttribute('aria-busy')}
-  $('fCount').textContent='–';$('fNext').textContent='–';
+  fig('fCount','–');fig('fNext','–');
 };
 
 (async()=>{
