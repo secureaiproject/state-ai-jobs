@@ -36,6 +36,8 @@ A public job board for California and New York state roles working on frontier A
 
 ## Before publishing
 
+Before editing, get the latest version of `main` from GitHub, since more than one person edits this site. Before publishing, show the person you're working with what changed and wait for their go-ahead.
+
 Serve the folder locally (`python3 -m http.server 8000`, then open http://localhost:8000/) and check:
 
 - The roles load from the live feed, the header figures fill in, and the browser console shows no errors, especially no Content-Security-Policy errors.
